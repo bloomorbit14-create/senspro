@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="CODM Pro Hub v8 — AI-powered sensitivity intelligence platform">
+<title>CODM PRO HUB v8</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --bg:#050509;--bg2:#09090f;--bg3:#0f0f18;--card:#111118;--card2:#16161f;
+  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.12);
+  --lime:#b8ff57;--lime2:#d4ff8a;--cyan:#00e5c8;--hot:#ff3d5a;--amber:#ffb800;
+  --text:#e8e8f0;--text2:#8888a8;--muted:#44445a;
+  --glass:rgba(255,255,255,.03);
+  --r:8px;--r2:14px;
+  --font-display:'Syne',sans-serif;
+  --font-mono:'Space Mono',monospace;
+  --font-body:'DM Sans',sans-serif;
+}
+[data-theme=light]{
+  --bg:#f2f2f8;--bg2:#e8e8f2;--bg3:#ffffff;--card:#ffffff;--card2:#f5f5fc;
+  --border:rgba(0,0,0,.07);--border2:rgba(0,0,0,.13);
+  --lime:#3a9900;--lime2:#4db300;--cyan:#007a6b;--hot:#cc1133;--amber:#996600;
+  --text:#111118;--text2:#55556a;--muted:#99999f;
+  --glass:rgba(0,0,0,.02);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;overflow-x:hidden;line-height:1.5;transition:background .3s,color .3s}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* LAYOUT */
+.app{display:flex;flex-direction:column;min-height:100vh}
+.wrap{max-width:1440px;margin:0 auto;padding:0 28px}
+
+/* GRID BG */
+[data-theme=dark] body{
+  background-image:
+    radial-gradient(ellipse 80vw 60vh at 0% 0%, rgba(184,255,87,.03) 0%, transparent 60%),
+    radial-gradient(ellipse 60vw 50vh at 100% 100%, rgba(0,229,200,.025) 0%, transparent 60%);
+}
+
+/* HEADER */
+header{
+  position:sticky;top:0;z-index:300;
+  background:rgba(5,5,9,.82);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+}
+[data-theme=light] header{background:rgba(242,242,248,.88)}
+.hbar{display:flex;align-items:center;justify-content:space-between;height:58px;gap:20px}
+.logo-mark{
+  display:flex;align-items:center;gap:12px;
+  text-decoration:none;
+}
+.logo-icon{
+  width:34px;height:34px;background:var(--lime);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.logo-icon svg{width:18px;height:18px;fill:#000}
+.logo-text{font-family:var(--font-display);font-size:16px;font-weight:800;letter-spacing:-.3px;color:var(--text)}
+.logo-text span{color:var(--lime)}
+.logo-ver{font-size:10px;font-family:var(--font-mono);color:var(--muted);letter-spacing:2px}
+.hstats{display:flex;gap:28px;align-items:center}
+.hstat{text-align:center;cursor:default}
+.hstat-n{font-family:var(--font-mono);font-size:20px;color:var(--lime);line-height:1;letter-spacing:-1px}
+.hstat-l{font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:1px;text-transform:uppercase}
+.hdivider{width:1px;height:28px;background:var(--border)}
+.hbtns{display:flex;gap:8px;align-items:center}
+.hbtn{
+  width:34px;height:34px;border-radius:var(--r);
+  background:var(--glass);border:1px solid var(--border);
+  color:var(--text2);cursor:pointer;font-size:14px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.hbtn:hover{border-color:var(--lime);color:var(--lime);background:rgba(184,255,87,.06)}
+.hbtn.active{background:var(--lime);color:#000;border-color:var(--lime)}
+
+/* TICKER */
+.ticker{
+  background:var(--lime);overflow:hidden;height:26px;
+  display:flex;align-items:center;
+}
+.ticker-inner{
+  display:flex;gap:0;white-space:nowrap;
+  animation:tick 60s linear infinite;
+}
+.ticker-inner:hover{animation-play-state:paused}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.t-item{
+  font-family:var(--font-mono);font-size:9.5px;font-weight:700;
+  color:#000;padding:0 24px;letter-spacing:2px;text-transform:uppercase;
+  display:flex;align-items:center;gap:8px;
+}
+.t-sep{opacity:.3;font-size:14px}
+
+/* NAV TABS */
+.navtabs{
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  position:sticky;top:84px;z-index:299;overflow-x:auto;scrollbar-width:none;
+}
+.navtabs::-webkit-scrollbar{display:none}
+.tabs{display:flex;min-width:max-content}
+.tab{
+  font-family:var(--font-display);font-size:11px;font-weight:600;
+  letter-spacing:.5px;text-transform:uppercase;
+  padding:0 22px;height:46px;
+  display:flex;align-items:center;gap:8px;
+  color:var(--muted);cursor:pointer;background:none;border:none;
+  border-bottom:2px solid transparent;
+  transition:all .2s;white-space:nowrap;
+}
+.tab:hover{color:var(--text2)}
+.tab.active{color:var(--lime);border-bottom-color:var(--lime)}
+.tab-ico{font-size:14px}
+.tab-badge{
+  font-size:9px;font-family:var(--font-mono);
+  background:var(--lime);color:#000;padding:1px 6px;
+  border-radius:999px;font-weight:700;
+}
+
+/* PAGES */
+.page{display:none;padding:36px 0 80px}
+.page.active{display:block}
+
+/* SECTION TITLE */
+.stitle{
+  font-family:var(--font-display);font-size:11px;font-weight:700;
+  letter-spacing:3px;text-transform:uppercase;
+  color:var(--lime);
+  display:flex;align-items:center;gap:14px;
+  margin-bottom:24px;
+}
+.stitle::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border2),transparent)}
+
+/* FILTERS */
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
+.fl{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-family:var(--font-mono)}
+.fb{
+  font-family:var(--font-mono);font-size:10px;
+  padding:6px 14px;border:1px solid var(--border);
+  background:var(--glass);color:var(--text2);cursor:pointer;
+  border-radius:var(--r);transition:all .15s;letter-spacing:.5px;
+}
+.fb:hover{border-color:var(--lime);color:var(--lime)}
+.fb.on{background:var(--lime);color:#000;border-color:var(--lime);font-weight:700}
+.search-wrap{position:relative;margin-left:auto}
+.search-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:13px;height:13px;opacity:.4}
+.search{
+  font-family:var(--font-body);font-size:13px;
+  background:var(--card2);border:1px solid var(--border);
+  color:var(--text);padding:8px 12px 8px 32px;
+  border-radius:var(--r);outline:none;width:220px;transition:all .2s;
+}
+.search:focus{border-color:var(--lime);box-shadow:0 0 0 3px rgba(184,255,87,.1)}
+.search::placeholder{color:var(--muted)}
+[data-theme=light] .search{background:#fff}
+
+/* PLAYER GRID */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.cnt{font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-bottom:16px;letter-spacing:1px}
+
+/* PLAYER CARD */
+.pcard{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r2);overflow:hidden;
+  transition:transform .25s,border-color .25s,box-shadow .25s;
+  cursor:pointer;
+  animation:fadeUp .35s both;
+}
+.pcard:hover{
+  transform:translateY(-3px);border-color:rgba(184,255,87,.3);
+  box-shadow:0 16px 48px rgba(0,0,0,.4),0 0 0 1px rgba(184,255,87,.06);
+}
+.pcard[data-style=aggressive]:hover{border-color:rgba(255,61,90,.3);box-shadow:0 16px 48px rgba(0,0,0,.4),0 0 0 1px rgba(255,61,90,.06)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+/* card header */
+.chead{
+  padding:16px;background:var(--card2);border-bottom:1px solid var(--border);
+  display:flex;gap:14px;align-items:center;position:relative;
+}
+.cavatar{
+  width:46px;height:46px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--bg3),var(--card));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-size:16px;font-weight:800;
+  border:1px solid var(--border2);
+  color:var(--lime);
+}
+.pcard[data-style=aggressive] .cavatar{color:var(--hot)}
+.cinfo{flex:1;min-width:0}
+.cname{font-family:var(--font-display);font-size:14px;font-weight:700;color:var(--text);letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmeta{font-size:11px;color:var(--text2);margin-top:2px;font-family:var(--font-mono)}
+.badges{display:flex;gap:4px;margin-top:7px;flex-wrap:wrap}
+.badge{
+  font-size:9px;padding:2px 8px;border-radius:999px;
+  font-family:var(--font-mono);letter-spacing:.5px;
+  border:1px solid;white-space:nowrap;
+}
+.b-style-ag{border-color:rgba(255,61,90,.5);color:var(--hot)}
+.b-style-pa{border-color:rgba(184,255,87,.4);color:var(--lime)}
+.b-device{border-color:rgba(0,229,200,.4);color:var(--cyan)}
+.b-fps{border-color:rgba(255,184,0,.4);color:var(--amber)}
+.b-gyro{border-color:rgba(0,229,200,.35);background:rgba(0,229,200,.06);color:var(--cyan)}
+.b-fingers{border-color:var(--border);color:var(--text2)}
+/* card body */
+.cbody{padding:14px 16px}
+.sens-grp{margin-bottom:12px}
+.sg-hd{
+  font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;
+  margin-bottom:8px;display:flex;align-items:center;gap:8px;font-family:var(--font-mono);
+}
+.sg-hd::after{content:'';flex:1;height:1px;background:var(--border)}
+.bars{display:flex;flex-direction:column;gap:5px}
+.brow{display:grid;grid-template-columns:52px 1fr 36px;align-items:center;gap:10px}
+.blbl{font-size:10px;color:var(--muted);text-align:right;font-family:var(--font-mono)}
+.btrack{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;position:relative}
+.bfill{height:100%;border-radius:2px;transition:width .7s cubic-bezier(.25,.46,.45,.94)}
+.bval{font-family:var(--font-mono);font-size:11px;color:var(--text)}
+/* color tiers */
+.t-low{background:var(--cyan)}
+.t-mid{background:var(--lime)}
+.t-high{background:var(--amber)}
+.t-xhigh{background:var(--hot)}
+/* card footer */
+.cfoot{
+  display:grid;grid-template-columns:1fr 1fr 1fr;
+  border-top:1px solid var(--border);
+  padding:10px 16px;gap:4px;
+}
+.cfitem{text-align:center}
+.cfl{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;font-family:var(--font-mono)}
+.cfv{font-size:12px;font-family:var(--font-mono);color:var(--text)}
+.cfv.highlight{color:var(--lime)}
+/* expand btn */
+.exp-btn{
+  width:100%;font-family:var(--font-mono);font-size:10px;
+  letter-spacing:1.5px;padding:9px;
+  background:transparent;border:none;border-top:1px solid var(--border);
+  color:var(--muted);cursor:pointer;transition:all .2s;
+  text-transform:uppercase;
+}
+.exp-btn:hover{color:var(--lime);background:rgba(184,255,87,.04)}
+/* expanded detail */
+.exp-body{display:none;padding:14px 16px;border-top:1px solid var(--border);background:var(--bg3)}
+.exp-body.open{display:block}
+.exp-row{display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.exp-key{color:var(--text2);font-family:var(--font-mono)}
+.exp-val{color:var(--text);font-family:var(--font-mono)}
+
+/* COMPARE PAGE */
+.cmp-lay{display:grid;grid-template-columns:300px 1fr;gap:20px}
+@media(max-width:900px){.cmp-lay{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:20px}
+.panel-t{font-family:var(--font-display);font-size:13px;font-weight:700;margin-bottom:16px;color:var(--text)}
+.selwrap{margin-bottom:10px}
+.selwrap label{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:6px;font-family:var(--font-mono)}
+.sel{
+  width:100%;background:var(--card2);border:1px solid var(--border);
+  color:var(--text);padding:9px 12px;
+  font-family:var(--font-mono);font-size:11px;
+  border-radius:var(--r);outline:none;cursor:pointer;
+  transition:border-color .2s;
+}
+.sel:focus{border-color:var(--lime)}
+.sel option{background:var(--card)}
+[data-theme=light] .sel{background:#fff}
+.cmp-out{min-height:200px}
+.cmp-row{
+  display:grid;grid-template-columns:120px 1fr 80px 80px;
+  align-items:center;gap:12px;padding:7px 0;
+  border-bottom:1px solid var(--border);
+}
+.cmp-lbl{font-size:11px;color:var(--text2);font-family:var(--font-mono)}
+.cmp-track{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;position:relative}
+.cmp-seg{height:100%;border-radius:3px;position:absolute;transition:all .5s}
+.cmp-v1{background:var(--lime);opacity:.9}
+.cmp-v2{background:var(--hot);opacity:.9}
+.cmp-val{font-family:var(--font-mono);font-size:11px;text-align:center}
+.diff-badge{
+  font-size:9px;font-family:var(--font-mono);
+  padding:1px 6px;border-radius:4px;text-align:center;
+}
+.diff-hi{background:rgba(184,255,87,.15);color:var(--lime)}
+.diff-lo{background:rgba(255,61,90,.12);color:var(--hot)}
+.diff-eq{background:var(--glass);color:var(--muted)}
+
+/* STATS PAGE */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:28px}
+.stat-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:16px 18px;
+}
+.stat-n{font-family:var(--font-mono);font-size:26px;letter-spacing:-1px;color:var(--lime);line-height:1;font-weight:700}
+.stat-l{font-size:10px;color:var(--muted);margin-top:6px;letter-spacing:1px;text-transform:uppercase;font-family:var(--font-mono)}
+.stat-sub{font-size:11px;color:var(--text2);margin-top:2px}
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:20px}
+.chart-t{font-family:var(--font-display);font-size:12px;font-weight:700;color:var(--text);margin-bottom:14px}
+
+/* GENERATOR PAGE */
+.gen-lay{display:grid;grid-template-columns:360px 1fr;gap:20px}
+@media(max-width:900px){.gen-lay{grid-template-columns:1fr}}
+.form-row{margin-bottom:14px}
+.form-row label{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:6px;font-family:var(--font-mono)}
+.finput{
+  width:100%;background:var(--card2);border:1px solid var(--border);
+  color:var(--text);padding:9px 12px;font-family:var(--font-mono);font-size:12px;
+  border-radius:var(--r);outline:none;transition:all .2s;
+}
+.finput:focus{border-color:var(--lime);box-shadow:0 0 0 3px rgba(184,255,87,.1)}
+[data-theme=light] .finput{background:#fff}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.sbtn{
+  font-family:var(--font-mono);font-size:10px;
+  padding:8px 14px;border:1px solid var(--border);
+  background:var(--glass);color:var(--muted);cursor:pointer;
+  border-radius:var(--r);transition:all .15s;letter-spacing:.5px;
+}
+.sbtn.on{background:var(--lime);color:#000;border-color:var(--lime);font-weight:700}
+.sbtn:hover:not(.on){border-color:var(--lime);color:var(--lime)}
+.gen-cta{
+  width:100%;padding:13px;background:var(--lime);color:#000;
+  font-family:var(--font-display);font-size:13px;font-weight:700;
+  letter-spacing:1px;border:none;border-radius:var(--r);cursor:pointer;
+  transition:all .2s;text-transform:uppercase;margin-top:8px;
+}
+.gen-cta:hover{background:var(--lime2);box-shadow:0 6px 24px rgba(184,255,87,.25)}
+.gen-cta:active{transform:scale(.98)}
+/* output */
+.out-box{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:20px;min-height:300px}
+.out-placeholder{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:240px;gap:12px;color:var(--muted);
+}
+.out-placeholder svg{width:48px;height:48px;opacity:.2}
+.out-ph-t{font-family:var(--font-mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+.gset-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.gset{background:var(--card2);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px}
+.gset.changed{border-color:rgba(184,255,87,.35);background:rgba(184,255,87,.04)}
+.gset-l{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-family:var(--font-mono);margin-bottom:4px}
+.gset-v{font-family:var(--font-mono);font-size:20px;color:var(--lime);font-weight:700;line-height:1}
+.gset-orig{font-size:10px;color:var(--muted);font-family:var(--font-mono);margin-top:2px}
+.diag-card{padding:14px;border-radius:var(--r);margin-bottom:14px;border:1px solid}
+.diag-ok{border-color:rgba(0,229,200,.3);background:rgba(0,229,200,.06)}
+.diag-warn{border-color:rgba(255,184,0,.3);background:rgba(255,184,0,.06)}
+.diag-bad{border-color:rgba(255,61,90,.3);background:rgba(255,61,90,.06)}
+.diag-lbl{font-family:var(--font-display);font-size:13px;font-weight:700;margin-bottom:6px}
+.diag-body{font-size:12px;color:var(--text2);line-height:1.6}
+.note{font-size:11px;color:var(--text2);line-height:1.6;padding:10px 14px;background:var(--card2);border-left:3px solid var(--lime);border-radius:0 var(--r) var(--r) 0;margin-top:10px}
+.warn-note{border-left-color:var(--hot);background:rgba(255,61,90,.05)}
+
+/* CONVERTER PAGE */
+.conv-lay{display:grid;grid-template-columns:360px 1fr;gap:20px}
+@media(max-width:900px){.conv-lay{grid-template-columns:1fr}}
+.conv-out-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)}
+.conv-lbl{font-size:11px;color:var(--text2);font-family:var(--font-mono)}
+.conv-val{font-family:var(--font-mono);font-size:13px;color:var(--text)}
+.conv-delta{font-size:10px;font-family:var(--font-mono);padding:1px 6px;border-radius:4px;margin-left:6px}
+.delta-pos{background:rgba(184,255,87,.15);color:var(--lime)}
+.delta-neg{background:rgba(255,61,90,.12);color:var(--hot)}
+
+/* AI ADVISOR PAGE */
+.ai-lay{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:900px){.ai-lay{grid-template-columns:1fr}}
+.ai-input-panel{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:20px}
+.ai-out-panel{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:20px;min-height:400px}
+.ai-cta{
+  width:100%;padding:13px;
+  background:linear-gradient(135deg,var(--lime),var(--cyan));color:#000;
+  font-family:var(--font-display);font-size:13px;font-weight:700;
+  letter-spacing:1px;border:none;border-radius:var(--r);cursor:pointer;
+  transition:all .2s;text-transform:uppercase;margin-top:8px;
+}
+.ai-cta:hover{opacity:.9;box-shadow:0 6px 24px rgba(184,255,87,.2)}
+.ai-cta:disabled{opacity:.5;cursor:not-allowed}
+.ai-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  font-family:var(--font-mono);font-size:9px;letter-spacing:1.5px;
+  padding:5px 12px;border:1px solid rgba(0,229,200,.3);
+  background:rgba(0,229,200,.07);color:var(--cyan);
+  border-radius:var(--r);margin-bottom:14px;
+}
+.ai-dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:ai-pulse 2s infinite}
+@keyframes ai-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.typing{display:flex;gap:5px;padding:8px 0}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--lime);animation:typing .8s infinite}
+.typing span:nth-child(2){animation-delay:.15s}
+.typing span:nth-child(3){animation-delay:.3s}
+@keyframes typing{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-6px);opacity:1}}
+.ai-resp{font-size:13px;color:var(--text);line-height:1.8;white-space:pre-wrap}
+.ai-resp strong{color:var(--lime)}
+.ai-quick{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.ai-q{
+  font-size:11px;font-family:var(--font-mono);
+  padding:8px 14px;border:1px solid var(--border);
+  background:var(--card2);color:var(--text2);cursor:pointer;
+  border-radius:var(--r);transition:all .15s;text-align:left;
+  letter-spacing:.3px;
+}
+.ai-q:hover{border-color:var(--lime);color:var(--lime);background:rgba(184,255,87,.04)}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;inset:0;z-index:999;
+  background:rgba(0,0,0,.75);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{
+  background:var(--card);border:1px solid var(--border2);border-radius:20px;
+  width:100%;max-width:640px;max-height:88vh;overflow-y:auto;
+  transform:translateY(16px);transition:transform .25s;
+}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-head{
+  padding:20px 24px 16px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:flex-start;
+  position:sticky;top:0;background:var(--card);z-index:1;border-radius:20px 20px 0 0;
+}
+.modal-title{font-family:var(--font-display);font-size:18px;font-weight:800;color:var(--text)}
+.modal-sub{font-size:12px;color:var(--text2);margin-top:3px;font-family:var(--font-mono)}
+.modal-close{
+  width:32px;height:32px;border-radius:8px;
+  background:var(--card2);border:1px solid var(--border);
+  color:var(--text2);cursor:pointer;font-size:16px;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;
+}
+.modal-close:hover{border-color:var(--hot);color:var(--hot)}
+.modal-body{padding:20px 24px 24px}
+.m-grp{margin-bottom:18px}
+.m-grp-t{font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;font-family:var(--font-mono);margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.m-grp-t::after{content:'';flex:1;height:1px;background:var(--border)}
+.m-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.m-lbl{font-size:12px;color:var(--text2);font-family:var(--font-mono)}
+.m-val{font-size:12px;font-family:var(--font-mono);color:var(--text)}
+.m-val.em{color:var(--lime)}
+.bench-row{margin:6px 0}
+.bench-track{height:8px;background:var(--bg3);border-radius:4px;position:relative;margin:4px 0}
+.bench-range{position:absolute;height:100%;background:rgba(184,255,87,.2);border-radius:4px}
+.bench-dot{position:absolute;width:10px;height:10px;border-radius:50%;top:-1px;transform:translateX(-50%)}
+.bench-orig{background:var(--text2)}
+.bench-fixed{background:var(--lime);box-shadow:0 0 8px rgba(184,255,87,.5)}
+.bench-legend{display:flex;gap:14px;font-size:10px;color:var(--muted);margin-top:8px;font-family:var(--font-mono);flex-wrap:wrap}
+.bench-li{display:flex;align-items:center;gap:5px}
+.bench-li::before{content:'';width:8px;height:8px;border-radius:50%}
+.bench-li.orig::before{background:var(--text2)}
+.bench-li.fix::before{background:var(--lime)}
+.bench-li.range::before{background:rgba(184,255,87,.3);border-radius:2px;width:14px}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:24px;right:24px;z-index:9999;
+  background:var(--card2);border:1px solid var(--border2);
+  color:var(--text);padding:12px 18px;border-radius:var(--r);
+  font-family:var(--font-mono);font-size:12px;letter-spacing:.5px;
+  transform:translateY(16px);opacity:0;transition:all .3s;
+  pointer-events:none;box-shadow:0 8px 32px rgba(0,0,0,.4);
+}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok{border-color:rgba(0,229,200,.4);color:var(--cyan)}
+.toast.err{border-color:rgba(255,61,90,.4);color:var(--hot)}
+
+/* UTILS */
+.empty{text-align:center;padding:60px 20px;color:var(--muted);font-family:var(--font-mono);font-size:12px;letter-spacing:1px;border:1px dashed var(--border);border-radius:var(--r2)}
+.flex{display:flex;align-items:center}
+.gap-8{gap:8px}
+@media(max-width:640px){
+  .hstats{display:none}
+  .wrap{padding:0 16px}
+  .pgrid{grid-template-columns:1fr}
+  .gen-lay,.conv-lay,.ai-lay{grid-template-columns:1fr}
+}
+
+/* Benchmark section in modal */
+.brow-m{display:grid;grid-template-columns:80px 1fr 36px;align-items:center;gap:8px;margin:5px 0}
+.blbl-m{font-size:10px;color:var(--muted);font-family:var(--font-mono);text-align:right}
+.btrack-m{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.bfill-m{height:100%;border-radius:3px;transition:width .6s}
+.bval-m{font-family:var(--font-mono);font-size:11px;color:var(--text);text-align:left}
+</style>
+</head>
+<body data-theme="dark">
+
+<div class="app">
+
+<!-- HEADER -->
+<header>
+  <div class="wrap">
+    <div class="hbar">
+      <div class="logo-mark">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zm0 7L2 14l10 5 10-5-10-5zm0 7L2 21l10 5 10-5-10-5z"/></svg>
+        </div>
+        <div>
+          <div class="logo-text">CODM<span>PRO</span>HUB</div>
+          <div class="logo-ver">v8.0 · INTEL PLATFORM</div>
+        </div>
+      </div>
+      <div class="hstats">
+        <div class="hstat" title="Total players in database">
+          <div class="hstat-n" id="h-total">23</div>
+          <div class="hstat-l">Players</div>
+        </div>
+        <div class="hdivider"></div>
+        <div class="hstat" title="Average ADS sensitivity">
+          <div class="hstat-n" id="h-avg-ads">—</div>
+          <div class="hstat-l">Avg ADS</div>
+        </div>
+        <div class="hdivider"></div>
+        <div class="hstat" title="iPad players">
+          <div class="hstat-n" id="h-ipad">—</div>
+          <div class="hstat-l">iPad%</div>
+        </div>
+        <div class="hdivider"></div>
+        <div class="hstat" title="Players with 120Hz">
+          <div class="hstat-n" id="h-120">—</div>
+          <div class="hstat-l">120Hz</div>
+        </div>
+      </div>
+      <div class="hbtns">
+        <button class="hbtn" id="theme-btn" title="Toggle theme" onclick="toggleTheme()">◐</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- TICKER -->
+<div class="ticker" id="ticker"></div>
+
+<!-- TABS -->
+<div class="navtabs">
+  <div class="wrap">
+    <div class="tabs">
+      <button class="tab active" data-tab="roster" onclick="switchTab('roster')">
+        <span class="tab-ico">◉</span> Roster
+        <span class="tab-badge" id="roster-badge">23</span>
+      </button>
+      <button class="tab" data-tab="compare" onclick="switchTab('compare')">
+        <span class="tab-ico">⇄</span> Compare
+      </button>
+      <button class="tab" data-tab="stats" onclick="switchTab('stats')">
+        <span class="tab-ico">◈</span> Analytics
+      </button>
+      <button class="tab" data-tab="generator" onclick="switchTab('generator')">
+        <span class="tab-ico">⚙</span> Generator
+      </button>
+      <button class="tab" data-tab="converter" onclick="switchTab('converter')">
+        <span class="tab-ico">⇵</span> Converter
+      </button>
+      <button class="tab" data-tab="ai" onclick="switchTab('ai')">
+        <span class="tab-ico">◆</span> AI Advisor
+        <span class="tab-badge" style="background:var(--cyan);color:#000">NEW</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGES -->
+<main style="flex:1">
+<div class="wrap">
+
+<!-- ROSTER -->
+<div class="page active" id="page-roster">
+  <div class="filters">
+    <span class="fl">Device:</span>
+    <button class="fb on" data-filter="device" data-val="all" onclick="setFilter('device','all',this)">All</button>
+    <button class="fb" data-filter="device" data-val="PHONE" onclick="setFilter('device','PHONE',this)">Phone</button>
+    <button class="fb" data-filter="device" data-val="IPAD" onclick="setFilter('device','IPAD',this)">iPad</button>
+    <span class="fl" style="margin-left:12px">Style:</span>
+    <button class="fb on" data-filter="style" data-val="all" onclick="setFilter('style','all',this)">All</button>
+    <button class="fb" data-filter="style" data-val="aggressive" onclick="setFilter('style','aggressive',this)">Aggressive</button>
+    <button class="fb" data-filter="style" data-val="passive" onclick="setFilter('style','passive',this)">Passive-Aggressive</button>
+    <div class="search-wrap" style="margin-left:auto">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input class="search" type="text" placeholder="Search player…" id="search-input" oninput="renderRoster()">
+    </div>
+  </div>
+  <div class="cnt" id="player-count"></div>
+  <div class="pgrid" id="player-grid"></div>
+</div>
+
+<!-- COMPARE -->
+<div class="page" id="page-compare">
+  <div class="cmp-lay">
+    <div>
+      <div class="panel">
+        <div class="panel-t">⇄ Compare Players</div>
+        <div class="selwrap"><label>Player A</label>
+          <select class="sel" id="cmp-a" onchange="renderCompare()">
+            <option value="">— Select —</option>
+          </select>
+        </div>
+        <div class="selwrap"><label>Player B</label>
+          <select class="sel" id="cmp-b" onchange="renderCompare()">
+            <option value="">— Select —</option>
+          </select>
+        </div>
+        <div id="cmp-info" style="margin-top:14px;font-size:11px;color:var(--text2);line-height:1.7;font-family:var(--font-mono);display:none"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-t">Sensitivity Breakdown</div>
+      <div class="cmp-out" id="cmp-out">
+        <div class="empty">Select two players to compare</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STATS/ANALYTICS -->
+<div class="page" id="page-stats">
+  <div class="stats-grid" id="stats-grid"></div>
+  <div class="charts-grid" id="charts-grid">
+    <div class="chart-card">
+      <div class="chart-t">ADS Sensitivity Distribution</div>
+      <div style="position:relative;height:240px"><canvas id="chart-ads"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-t">Rotation Mode Breakdown</div>
+      <div style="position:relative;height:240px"><canvas id="chart-rot"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-t">Device Split</div>
+      <div style="position:relative;height:240px"><canvas id="chart-device"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-t">Playstyle Distribution</div>
+      <div style="position:relative;height:240px"><canvas id="chart-style"></canvas></div>
+    </div>
+    <div class="chart-card" style="grid-column:span 2">
+      <div class="chart-t">Cam ADS vs Fire ADS — All Players</div>
+      <div style="position:relative;height:280px"><canvas id="chart-scatter"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- GENERATOR -->
+<div class="page" id="page-generator">
+  <div class="gen-lay">
+    <div>
+      <div class="panel">
+        <div class="panel-t">⚙ Settings Generator</div>
+        <div class="form-row">
+          <label>Device Type</label>
+          <div class="btn-row" id="gen-device-row">
+            <button class="sbtn on" data-g="device" data-v="PHONE - ANDROID" onclick="setGen('device',this)">Android</button>
+            <button class="sbtn" data-g="device" data-v="PHONE - IPHONE" onclick="setGen('device',this)">iPhone</button>
+            <button class="sbtn" data-g="device" data-v="IPAD" onclick="setGen('device',this)">iPad</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Playstyle</label>
+          <div class="btn-row" id="gen-style-row">
+            <button class="sbtn on" data-g="style" data-v="passive-aggressive" onclick="setGen('style',this)">Passive-Aggressive</button>
+            <button class="sbtn" data-g="style" data-v="aggressive" onclick="setGen('style',this)">Aggressive</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Main Gun</label>
+          <div class="btn-row" id="gen-gun-row">
+            <button class="sbtn on" data-g="gun" data-v="sniper" onclick="setGen('gun',this)">Sniper</button>
+            <button class="sbtn" data-g="gun" data-v="smg" onclick="setGen('gun',this)">SMG</button>
+            <button class="sbtn" data-g="gun" data-v="all" onclick="setGen('gun',this)">All-Round</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Skill Level</label>
+          <div class="btn-row" id="gen-skill-row">
+            <button class="sbtn on" data-g="skill" data-v="beginner" onclick="setGen('skill',this)">Beginner</button>
+            <button class="sbtn" data-g="skill" data-v="intermediate" onclick="setGen('skill',this)">Intermediate</button>
+            <button class="sbtn" data-g="skill" data-v="pro" onclick="setGen('skill',this)">Pro</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Fingers</label>
+          <div class="btn-row" id="gen-finger-row">
+            <button class="sbtn" data-g="fingers" data-v="4" onclick="setGen('fingers',this)">4 Finger</button>
+            <button class="sbtn on" data-g="fingers" data-v="5" onclick="setGen('fingers',this)">5 Finger</button>
+            <button class="sbtn" data-g="fingers" data-v="6" onclick="setGen('fingers',this)">6 Finger</button>
+          </div>
+        </div>
+        <button class="gen-cta" onclick="generateSettings()">▶ Generate Settings</button>
+      </div>
+    </div>
+    <div class="out-box" id="gen-out">
+      <div class="out-placeholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        <div class="out-ph-t">Configure &amp; Generate</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONVERTER -->
+<div class="page" id="page-converter">
+  <div class="conv-lay">
+    <div>
+      <div class="panel">
+        <div class="panel-t">⇵ Screen-Size Converter</div>
+        <p style="font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:16px">Convert any pro's settings to match your screen size automatically.</p>
+        <div class="selwrap"><label>Reference Player</label>
+          <select class="sel" id="cv-player" onchange="updateConvPlayer()">
+            <option value="">— Select player —</option>
+          </select>
+        </div>
+        <div id="cv-player-info" style="display:none;background:var(--card2);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;margin-bottom:12px">
+          <div style="font-size:10px;color:var(--muted);font-family:var(--font-mono);letter-spacing:1px">REF DEVICE</div>
+          <div style="font-size:12px;color:var(--text);font-family:var(--font-mono);margin-top:4px" id="cv-ref-info"></div>
+        </div>
+        <div class="selwrap"><label>Your Screen Size</label>
+          <select class="sel" id="cv-screen">
+            <option value="">— Select size —</option>
+            <option value="6.1">6.1" (iPhone 15)</option>
+            <option value="6.4">6.4" (Android M)</option>
+            <option value="6.7">6.7" (Large Phone)</option>
+            <option value="7.9">7.9" (iPad Mini)</option>
+            <option value="10.9">10.9" (iPad Air)</option>
+            <option value="11">11" (iPad Pro 11)</option>
+            <option value="12.9">12.9" (iPad Pro 12.9)</option>
+            <option value="13">13" (iPad Pro 13)</option>
+          </select>
+        </div>
+        <button class="gen-cta" onclick="runConverter()">⇵ Convert Settings</button>
+      </div>
+    </div>
+    <div class="out-box" id="cv-out">
+      <div class="out-placeholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <div class="out-ph-t">Select player &amp; screen</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AI ADVISOR -->
+<div class="page" id="page-ai">
+  <div class="ai-lay">
+    <div>
+      <div class="ai-input-panel">
+        <div class="ai-badge"><span class="ai-dot"></span> CLAUDE AI · POWERED</div>
+        <div class="panel-t" style="font-size:14px;margin-bottom:6px">AI Sensitivity Advisor</div>
+        <p style="font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:18px">Describe your playstyle, problems, or ask any CODM sensitivity question. Claude will analyze the pro database and give you personalized advice.</p>
+        <div class="form-row">
+          <label>Your Question</label>
+          <textarea class="finput" id="ai-prompt" rows="5" style="resize:vertical" placeholder="e.g. I play on iPad Pro, aggressive sniper, 6 finger. My shots feel shaky after ADS. What settings should I change?"></textarea>
+        </div>
+        <button class="ai-cta" onclick="askAI()" id="ai-btn">◆ Ask AI Advisor</button>
+        <div class="ai-quick" style="margin-top:14px">
+          <div style="font-size:10px;color:var(--muted);letter-spacing:1px;font-family:var(--font-mono);margin-bottom:4px">QUICK QUESTIONS</div>
+          <button class="ai-q" onclick="quickAsk('What rotation mode is best for aggressive snipers?')">→ Best rotation for aggressive snipers?</button>
+          <button class="ai-q" onclick="quickAsk('What are the most common sensitivity settings among pro players?')">→ Most common pro sensitivity ranges?</button>
+          <button class="ai-q" onclick="quickAsk('Should I use gyro? What are the benefits and tradeoffs?')">→ Should I use gyro? Pros & cons?</button>
+          <button class="ai-q" onclick="quickAsk('Why do iPad players tend to use lower sensitivities?')">→ Why do iPad players use lower sens?</button>
+        </div>
+      </div>
+    </div>
+    <div class="ai-out-panel">
+      <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:1.5px;margin-bottom:14px">AI RESPONSE</div>
+      <div id="ai-out">
+        <div style="color:var(--muted);font-size:12px;line-height:1.8;font-family:var(--font-mono)">Ask a question to get personalized AI analysis based on the pro database...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+</main>
+
+</div><!-- /app -->
+
+<!-- PLAYER MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="modal-name">—</div>
+        <div class="modal-sub" id="modal-sub">—</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════
+   DATA
+═══════════════════════════════════ */
+const PLAYERS=[
+  {name:'Kaye',rotation:'Speed Accel',accel:170,camSteer:180,camRD:200,camADS:220,camSniper:90,camVert:130,fireSteer:214,fireRD:176,fireADS:206,fireSniper:300,fireVert:110,syncADS:'OFF',fovCurve:'OFF',sprint:65,fovRange:85,fovFPP:50,playstyle:'passive-aggressive',mainGun:'SMG/Shotgun',refreshRate:60,deviceModel:'infinix 030 4G',screenSize:null,fingerSleeves:'Silver Fiber',fingers:'4 finger',screenProtector:'none',graphics:'Low',gyroSteer:null,gyroRD:null,gyroADS:null,gyroSniper:null,gyroVert:null,device:'PHONE - ANDROID'},
+  {name:'Doggo',rotation:'Speed Accel',accel:140,camSteer:94,camRD:141,camADS:69,camSniper:71,camVert:104,fireSteer:104,fireRD:140,fireADS:144,fireSniper:60,fireVert:100,syncADS:'ON',fovCurve:'OFF',sprint:90,fovRange:90,fovFPP:100,playstyle:'aggressive',mainGun:'Sniper',refreshRate:120,deviceModel:'iPad Pro M2',screenSize:null,fingerSleeves:'none',fingers:'4 finger',screenProtector:'none',graphics:'low',gyroSteer:null,gyroRD:null,gyroADS:null,gyroSniper:null,gyroVert:null,device:'IPAD'},
+  {name:'Hanzu',rotation:'Speed Accel',accel:0,camSteer:140,camRD:150,camADS:150,camSniper:110,camVert:100,fireSteer:140,fireRD:150,fireADS:150,fireSniper:110,fireVert:100,syncADS:'ON',fovCurve:'OFF',sprint:null,fovRange:null,fovFPP:null,playstyle:'passive-aggressive',mainGun:'All guns',refreshRate:120,deviceModel:'iPad Pro',screenSize:null,fingerSleeves:'none',fingers:'6 finger',screenProtector:'none',graphics:'medium',gyroSteer:null,gyroRD:null,gyroADS:null,gyroSniper:null,gyroVert:null,device:'IPAD'},
+  {name:'Mindless',rotation:'Fixed Speed',accel:120,camSteer:80,camRD:87,camADS:88,camSniper:88,camVert:90,fireSteer:80,fireRD:85,fireADS:90,fireSniper:90,fireVert:85,syncADS:'ON',fovCurve:'OFF',sprint:75,fovRange:65,fovFPP:50,playstyle:'passive-aggressive',mainGun:'Sniper',refreshRate:120,deviceModel:'Red Magic 10 Pro',screenSize:null,fingerSleeves:'none',fingers:'5 finger',screenProtector:'none',graphics:'low',gyroSteer:null,gyroRD:null,gyroADS:null,gyroSniper:null,gyroVert:null,device:'PHONE - IPHONE'},
+  {name:'Daedae',rotation:'Fixed Speed',accel:276,camSteer:94,camRD:105,camADS:104,camSniper:55,camVert:126,fireSteer:93,fireRD:105,fireADS:104,fireSniper:57,fireVert:128,syncADS:'ON',fovCurve:'OFF',sprint:74,fovRange:87,fovFPP:100,playstyle:'passive-aggressive',mainGun:'All guns',refreshRate:120,deviceModel:'iPad Pro',screenSize:null,fingerSleeves:'carbon fiber',fingers:'5 finger',screenProtector:null,graphics:null,gyroSteer:null,gyroRD:null,gyroADS:null,gyroSniper:null,gyroVert:null,device:'IPAD'},
+  {name:'Hikaru',rotation:'Fixed Speed',accel:120,camSteer:78,camRD:80,camADS:78,camSniper:58,camVert:100,fireSteer:78,fireRD:80,fireADS:78,fireSniper:58,fireVert:100,syncADS:'OFF',fovCurve:'OFF',sprint:69,fovRange:65,fovFPP:0,playstyle:'passive-aggressive',mainGun:'Sniper/Shotgun',refreshRate:120,deviceModel:'iQOO Z10 Turbo Pro',screenSize:null,fingerSleeves:'none',fingers:'4 finger',screenProtector:'none',graphics:'low',gyroSteer:0,gyroRD:70,gyroADS:70,gyroSniper:0,gyroVert:100,device:'PHONE - ANDROID'},
+  {name:'Tracker',rotation:'Fixed Speed',accel:120,camSteer:58,camRD:116,camADS:116,camSniper:58,camVert:100,fireSteer:58,fireRD:116,fireADS:116,fireSniper:58,fireVert:100,syncADS:'ON',fovCurve:'OFF',sprint:75,fovRange:65,fovFPP:0,playstyle:'passive-aggressive',mainGun:'Sniper',refreshRate:120,deviceModel:'RedMagic 10 Pro',screenSize:null,fingerSleeves:'none',fingers:'5 finger',screenProtector:'none',graphics:'low',gyroSteer:null,gyroRD:null,gyroADS:null,gyroSniper:null,gyroVert:null,device:'PHONE - ANDROID'},
+  {name:'Eoa',rotation:'Fixed Speed',accel:120,camSteer:111,camRD:111,camADS:88,camSniper:73,camVert:100,fireSteer:112,fireRD:111,fireADS:88,fireSniper:73,fireVert:100,syncADS:'ON',fovCurve:'OFF',sprint:77,fovRange:80,fovFPP:100,playstyle:'passive-aggressive',mainGun:'Sniper',refreshRate:120,deviceModel:'iPad Pro',screenSize:null,fingerSleeves:null,fingers:null,screenProtector:null,graphics:'low',gyroSteer:null,gyroRD:null,gyroADS:null,gyroSniper:null,gyroVert:null,device:'IPAD'},
+  {name:'Null',rotation:'Fixed Speed',accel:125,camSteer:82,camRD:73,camADS:80,camSniper:59,camVert:100,fireSteer:82,fireRD:73,fireADS:80,fireSniper:59,fireVert:100,syncADS:'ON',fovCurve:'OFF',sprint:69,fovRange:65,fovFPP:50,playstyle:'passive-aggressive',mainGun:'Sniper',refreshRate:120,deviceModel:null,screenSize:null,fingerSleeves:null,fingers:'4 fingers',screenProtector:null,graphics:'low',gyroSteer:null,gyroRD:null,gyroADS:null,gyroSniper:null,gyroVert:null,device:'PHONE - ANDROID'},
+  {name:'Sisco',rotation:'Fixed Speed',accel:120,camSteer:79,camRD:108,camADS:108,camSniper:79,camVert:100,fireSteer:79,fireRD:108,fireADS:108,fireSniper:79,fireVert:100,syncADS:'ON',fovCurve:'OFF',sprint:85,fovRange:80,fovFPP:100,playstyle:'aggressive',mainGun:'All guns',refreshRate:120,deviceModel:'iPad Pro M4',screenSize:null,fingerSleeves:'carbon fiber',fingers:'6 fingers',screenProtector:null,graphics:'low',gyroSteer:null,gyroRD:null,gyroADS:null,gyroSniper:null,gyroVert:null,device:'IPAD'},
+  {name:'RushSenpai',rotation:'Fixed Speed',accel:120,camSteer:83,camRD:167,camADS:165,camSniper:82,camVert:102,fireSteer:90,fireRD:160,fireADS:160,fireSniper:70,fireVert:100,syncADS:'ON',fovCurve:'OFF',sprint:73,fovRange:90,fovFPP:80,playstyle:'aggressive',mainGun:'Sniper',refreshRate:120,deviceModel:'iPad Pro M2',screenSize:null,fingerSleeves:'none',fingers:'4 fingers',screenProtector:null,graphics:'low',gyroSteer:null,gyroRD:null,gyroADS:null,gyroSniper:null,gyroVert:null,device:'IPAD'},
+  {name:'ciel',rotation:'Speed Accel',accel:127,camSteer:155,camRD:115,camADS:115,camSniper:95,camVert:100,fireSteer:105,fireRD:115,fireADS:115,fireSniper:95,fireVert:100,syncADS:'ON',fovCurve:'OFF',sprint:70,fovRange:80,fovFPP:50,playstyle:'passive-aggressive',mainGun:'Sniper',refreshRate:120,deviceModel:null,screenSize:null,fingerSleeves:null,fingers:'6 fingers',screenProtector:null,graphics:'low',gyroSteer:null,gyroRD:null,gyroADS:null,gyroSniper:null,gyroVert:null,device:'PHONE - ANDROID'},
+  {name:'chakal',rotation:'Fixed Speed',accel:140,camSteer:190,camRD:300,camADS:300,camSniper:165,camVert:80,fireSteer:190,fireRD:300,fireADS:300,fireSniper:80,fireVert:80,syncADS:'ON',fovCurve:'OFF',sprint:90,fovRange:90,fovFPP:100,playstyle:'aggressive',mainGun:'Sniper/Shotgun',refreshRate:120,deviceModel:'iPad Pro',screenSize:null,fingerSleeves:null,fingers:null,screenProtector:null,graphics:'low',gyroSteer:null,gyroRD:null,gyroADS:null,gyroSniper:null,gyroVert:null,device:'IPAD'},
+  {name:'itachi',rotation:'Speed Accel',accel:150,camSteer:178,camRD:165,camADS:165,camSniper:145,camVert:87,fireSteer:178,fireRD:165,fireADS:165,fireSniper:145,fireVert:87,syncADS:'ON',fovCurve:'OFF',sprint:91,fovRange:85,fovFPP:100,playstyle:'aggressive',mainGun:'Sniper',refreshRate:120,deviceModel:'iPad Pro M2',screenSize:null,fingerSleeves:'carbon fiber',fingers:'6 fingers',screenProtector:null,graphics:'Medium',gyroSteer:null,gyroRD:null,gyroADS:null,gyroSniper:null,gyroVert:null,device:'IPAD'},
+  {name:'flukefixd',rotation:'Speed Accel',accel:144,camSteer:96,camRD:106,camADS:106,camSniper:85,camVert:100,fireSteer:96,fireRD:106,fireADS:106,fireSniper:85,fireVert:100,syncADS:'ON',fovCurve:'OFF',sprint:null,fovRange:60,fovFPP:75,playstyle:'passive-aggressive',mainGun:'Sniper',refreshRate:120,deviceModel:null,screenSize:null,fingerSleeves:'none',fingers:'6 fingers',screenProtector:null,graphics:'low',gyroSteer:25,gyroRD:26,gyroADS:26,gyroSniper:10,gyroVert:20,device:'PHONE - ANDROID'},
+  {name:'lassboss',rotation:'Fixed Speed',accel:135,camSteer:150,camRD:160,camADS:160,camSniper:130,camVert:70,fireSteer:150,fireRD:100,fireADS:160,fireSniper:130,fireVert:70,syncADS:'ON',fovCurve:'ON',sprint:81,fovRange:75,fovFPP:90,playstyle:'aggressive',mainGun:'Sniper',refreshRate:120,deviceModel:null,screenSize:null,fingerSleeves:null,fingers:null,screenProtector:null,graphics:'low',gyroSteer:0,gyroRD:40,gyroADS:30,gyroSniper:0,gyroVert:150,device:'PHONE - ANDROID'},
+  {name:'korgy',rotation:'Fixed Speed',accel:120,camSteer:100,camRD:110,camADS:115,camSniper:63,camVert:100,fireSteer:100,fireRD:110,fireADS:115,fireSniper:63,fireVert:100,syncADS:'ON',fovCurve:'OFF',sprint:null,fovRange:51,fovFPP:100,playstyle:'aggressive',mainGun:'Sniper/Shotgun',refreshRate:60,deviceModel:'iPhone 11',screenSize:6.1,fingerSleeves:'none',fingers:'4 fingers',screenProtector:null,graphics:'low',gyroSteer:null,gyroRD:null,gyroADS:null,gyroSniper:null,gyroVert:null,device:'PHONE - IPHONE'},
+  {name:'manipulator',rotation:'Speed Accel',accel:232,camSteer:110,camRD:200,camADS:252,camSniper:80,camVert:240,fireSteer:70,fireRD:300,fireADS:300,fireSniper:80,fireVert:242,syncADS:'ON',fovCurve:'OFF',sprint:100,fovRange:90,fovFPP:80,playstyle:'aggressive',mainGun:'Sniper',refreshRate:120,deviceModel:'iPad Pro',screenSize:null,fingerSleeves:'none',fingers:'4 fingers',screenProtector:null,graphics:'low',gyroSteer:30,gyroRD:37,gyroADS:0,gyroSniper:0,gyroVert:59,device:'IPAD'},
+  {name:'war',rotation:'Fixed Speed',accel:120,camSteer:120,camRD:120,camADS:128,camSniper:70,camVert:100,fireSteer:120,fireRD:120,fireADS:128,fireSniper:50,fireVert:100,syncADS:'ON',fovCurve:'OFF',sprint:null,fovRange:null,fovFPP:null,playstyle:'aggressive',mainGun:'All guns',refreshRate:120,deviceModel:'iPad Pro',screenSize:null,fingerSleeves:null,fingers:null,screenProtector:null,graphics:'low',gyroSteer:null,gyroRD:null,gyroADS:null,gyroSniper:null,gyroVert:null,device:'IPAD'},
+  {name:'imcloudlol',rotation:'Fixed Speed',accel:120,camSteer:117,camRD:147,camADS:147,camSniper:90,camVert:100,fireSteer:155,fireRD:159,fireADS:159,fireSniper:88,fireVert:100,syncADS:'ON',fovCurve:'ON',sprint:88,fovRange:90,fovFPP:100,playstyle:'aggressive',mainGun:'Sniper',refreshRate:120,deviceModel:'iPad Pro',screenSize:null,fingerSleeves:null,fingers:null,screenProtector:null,graphics:'low',gyroSteer:null,gyroRD:null,gyroADS:null,gyroSniper:null,gyroVert:null,device:'IPAD'},
+  {name:'skyee',rotation:'Fixed Speed',accel:100,camSteer:80,camRD:110,camADS:100,camSniper:75,camVert:80,fireSteer:80,fireRD:110,fireADS:100,fireSniper:75,fireVert:80,syncADS:'ON',fovCurve:'OFF',sprint:70,fovRange:60,fovFPP:100,playstyle:'passive-aggressive',mainGun:'Sniper',refreshRate:120,deviceModel:'RedMagic 10 Pro',screenSize:null,fingerSleeves:'none',fingers:'4 fingers',screenProtector:null,graphics:'low',gyroSteer:null,gyroRD:null,gyroADS:null,gyroSniper:null,gyroVert:null,device:'PHONE - ANDROID'},
+  {name:'s8r',rotation:'Speed Accel',accel:140,camSteer:120,camRD:115,camADS:110,camSniper:79,camVert:100,fireSteer:120,fireRD:114,fireADS:110,fireSniper:79,fireVert:100,syncADS:'ON',fovCurve:'OFF',sprint:90,fovRange:90,fovFPP:100,playstyle:'aggressive',mainGun:'Sniper/Shotgun',refreshRate:120,deviceModel:'iPad Pro',screenSize:null,fingerSleeves:'none',fingers:null,screenProtector:null,graphics:'low',gyroSteer:null,gyroRD:null,gyroADS:null,gyroSniper:null,gyroVert:null,device:'IPAD'},
+  {name:'nero',rotation:'Distance Accel',accel:300,camSteer:95,camRD:85,camADS:90,camSniper:75,camVert:85,fireSteer:95,fireRD:95,fireADS:90,fireSniper:70,fireVert:100,syncADS:'ON',fovCurve:'OFF',sprint:70,fovRange:90,fovFPP:100,playstyle:'passive-aggressive',mainGun:'Sniper',refreshRate:60,deviceModel:'iPad Air M2',screenSize:null,fingerSleeves:null,fingers:'6 finger',screenProtector:null,graphics:'low',gyroSteer:null,gyroRD:null,gyroADS:null,gyroSniper:null,gyroVert:null,device:'IPAD'},
+];
+
+/* ═══════════════════════════════════
+   STATE
+═══════════════════════════════════ */
+const filters={device:'all',style:'all'};
+const genState={device:'PHONE - ANDROID',style:'passive-aggressive',gun:'sniper',skill:'beginner',fingers:'5'};
+let chartsBuilt=false;
+
+/* ═══════════════════════════════════
+   UTILS
+═══════════════════════════════════ */
+function avg(arr){const v=arr.filter(x=>x!=null&&!isNaN(x));return v.length?Math.round(v.reduce((s,x)=>s+x,0)/v.length):null}
+function pct(arr,fn){return Math.round(arr.filter(fn).length/arr.length*100)}
+function tier(v){if(v==null)return't-mid';if(v>=200)return't-xhigh';if(v>=150)return't-high';if(v>=100)return't-mid';return't-low'}
+function initials(name){return name.slice(0,2).toUpperCase()}
+
+function toast(msg,type='ok'){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.className='toast '+type;
+  setTimeout(()=>{el.classList.add('show')},10);
+  setTimeout(()=>{el.classList.remove('show')},2800);
+}
+
+function toggleTheme(){
+  const html=document.documentElement;
+  const body=document.querySelector('body');
+  const theme=body.getAttribute('data-theme')==='dark'?'light':'dark';
+  body.setAttribute('data-theme',theme);
+  if(chartsBuilt)buildCharts();
+}
+
+function switchTab(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===id));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+id));
+  if(id==='stats'&&!chartsBuilt){buildCharts();chartsBuilt=true;}
+  if(id==='compare'){fillCompareSelects();}
+  if(id==='converter'){fillConvSelect();}
+}
+
+function setFilter(group,val,btn){
+  filters[group]=val;
+  btn.closest('.filters').querySelectorAll(`.fb[data-filter="${group}"]`).forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderRoster();
+}
+
+function setGen(group,btn){
+  btn.closest('.btn-row').querySelectorAll('.sbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  genState[group]=btn.dataset.v;
+}
+
+function filteredPlayers(){
+  return PLAYERS.filter(p=>{
+    const q=document.getElementById('search-input').value.toLowerCase();
+    if(q&&!p.name.toLowerCase().includes(q)&&!(p.deviceModel||'').toLowerCase().includes(q))return false;
+    if(filters.device!=='all'&&!p.device.includes(filters.device))return false;
+    if(filters.style!=='all'){
+      if(filters.style==='aggressive'&&p.playstyle!=='aggressive')return false;
+      if(filters.style==='passive'&&p.playstyle!=='passive-aggressive')return false;
+    }
+    return true;
+  });
+}
+
+/* ═══════════════════════════════════
+   HEADER STATS
+═══════════════════════════════════ */
+function buildHeader(){
+  const all=PLAYERS;
+  document.getElementById('h-total').textContent=all.length;
+  document.getElementById('h-avg-ads').textContent=avg(all.map(p=>p.camADS))||'—';
+  document.getElementById('h-ipad').textContent=pct(all,p=>p.device==='IPAD')+'%';
+  document.getElementById('h-120').textContent=all.filter(p=>p.refreshRate>=120).length;
+}
+
+/* ═══════════════════════════════════
+   TICKER
+═══════════════════════════════════ */
+function buildTicker(){
+  const all=PLAYERS;
+  const items=[
+    `PLAYERS · ${all.length}`,
+    `AVG CAM ADS · ${avg(all.map(p=>p.camADS))}`,
+    `AVG FIRE ADS · ${avg(all.map(p=>p.fireADS))}`,
+    `AVG CAM STEER · ${avg(all.map(p=>p.camSteer))}`,
+    `120Hz · ${all.filter(p=>p.refreshRate>=120).length}/${all.length}`,
+    `IPAD · ${all.filter(p=>p.device==='IPAD').length}`,
+    `GYRO USERS · ${all.filter(p=>p.gyroADS!=null).length}`,
+    `FIXED SPEED · ${all.filter(p=>p.rotation.toLowerCase().includes('fixed')).length}`,
+    `SPEED ACCEL · ${all.filter(p=>p.rotation.toLowerCase().includes('speed accel')).length}`,
+    `AVG ACCEL · ${avg(all.map(p=>p.accel))}`,
+    `AVG SNIPER · ${avg(all.map(p=>p.camSniper))}`,
+    `SYNC ADS ON · ${all.filter(p=>p.syncADS==='ON').length}`,
+    `6-FINGER · ${all.filter(p=>(p.fingers||'').includes('6')).length}`,
+  ];
+  const doubled=[...items,...items];
+  const html=doubled.map(i=>`<span class="t-item">${i}<span class="t-sep">|</span></span>`).join('');
+  document.getElementById('ticker').innerHTML=`<div class="ticker-inner">${html}</div>`;
+}
+
+/* ═══════════════════════════════════
+   ROSTER
+═══════════════════════════════════ */
+function renderRoster(){
+  const players=filteredPlayers();
+  document.getElementById('player-count').textContent=`SHOWING ${players.length} OF ${PLAYERS.length} PLAYERS`;
+  document.getElementById('roster-badge').textContent=players.length;
+
+  if(!players.length){
+    document.getElementById('player-grid').innerHTML='<div class="empty" style="grid-column:1/-1">No players match your filters</div>';
+    return;
+  }
+
+  document.getElementById('player-grid').innerHTML=players.map((p,i)=>{
+    const isAgg=p.playstyle==='aggressive';
+    const hasGyro=p.gyroADS!=null;
+    const sensBars=[
+      {l:'CAM ADS',v:p.camADS},{l:'FIRE ADS',v:p.fireADS},
+      {l:'CAM STEER',v:p.camSteer},{l:'SNIPER',v:p.camSniper},
+    ].filter(x=>x.v!=null);
+
+    const bars=sensBars.map(b=>{
+      const pct=Math.min(100,Math.round(b.v/300*100));
+      return`<div class="brow">
+        <div class="blbl">${b.l}</div>
+        <div class="btrack"><div class="bfill ${tier(b.v)}" style="width:${pct}%"></div></div>
+        <div class="bval">${b.v}</div>
+      </div>`;
+    }).join('');
+
+    const badges=[
+      `<span class="badge ${isAgg?'b-style-ag':'b-style-pa'}">${isAgg?'AGGRESSIVE':'PASSIVE-AG'}</span>`,
+      `<span class="badge b-device">${p.device.replace('PHONE - ','')}</span>`,
+      p.refreshRate?`<span class="badge b-fps">${p.refreshRate}Hz</span>`:'',
+      hasGyro?`<span class="badge b-gyro">GYRO</span>`:'',
+      p.fingers?`<span class="badge b-fingers">${p.fingers.replace(' finger','F').replace(' fingers','F')}</span>`:'',
+    ].filter(Boolean).join('');
+
+    return`<div class="pcard" data-style="${p.playstyle}" style="animation-delay:${i*.04}s" onclick="openModal('${p.name}')">
+      <div class="chead">
+        <div class="cavatar">${initials(p.name)}</div>
+        <div class="cinfo">
+          <div class="cname">${p.name}</div>
+          <div class="cmeta">${p.rotation} · ${p.deviceModel||p.device}</div>
+          <div class="badges">${badges}</div>
+        </div>
+      </div>
+      <div class="cbody">
+        <div class="sens-grp">
+          <div class="sg-hd">Sensitivity</div>
+          <div class="bars">${bars}</div>
+        </div>
+      </div>
+      <div class="cfoot">
+        <div class="cfitem"><div class="cfl">Accel</div><div class="cfv">${p.accel??'—'}</div></div>
+        <div class="cfitem"><div class="cfl">FOV</div><div class="cfv">${p.fovRange??'—'}</div></div>
+        <div class="cfitem"><div class="cfl">Sprint</div><div class="cfv highlight">${p.sprint??'—'}</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════
+   MODAL
+═══════════════════════════════════ */
+function openModal(name){
+  const p=PLAYERS.find(x=>x.name===name);
+  if(!p)return;
+  document.getElementById('modal-name').textContent=p.name;
+  document.getElementById('modal-sub').textContent=`${p.deviceModel||p.device} · ${p.rotation} · ${p.playstyle}`;
+
+  const proADS=PLAYERS.map(x=>x.camADS).filter(x=>x!=null);
+  const proMin=Math.min(...proADS),proMax=Math.max(...proADS),proAvg=avg(proADS);
+
+  const allSens=[
+    {l:'Cam Steer',v:p.camSteer},{l:'Cam Red Dot',v:p.camRD},{l:'Cam ADS',v:p.camADS},
+    {l:'Cam Sniper',v:p.camSniper},{l:'Cam Vert',v:p.camVert},
+    {l:'Fire Steer',v:p.fireSteer},{l:'Fire Red Dot',v:p.fireRD},{l:'Fire ADS',v:p.fireADS},
+    {l:'Fire Sniper',v:p.fireSniper},{l:'Fire Vert',v:p.fireVert},
+  ];
+
+  const gyroSens=[
+    {l:'Gyro Steer',v:p.gyroSteer},{l:'Gyro Red Dot',v:p.gyroRD},{l:'Gyro ADS',v:p.gyroADS},
+    {l:'Gyro Sniper',v:p.gyroSniper},{l:'Gyro Vert',v:p.gyroVert},
+  ].filter(x=>x.v!=null);
+
+  const sensRows=allSens.filter(x=>x.v!=null).map(x=>{
+    const pct=Math.min(100,Math.round(x.v/300*100));
+    return`<div class="brow-m">
+      <div class="blbl-m">${x.l}</div>
+      <div class="btrack-m"><div class="bfill-m ${tier(x.v)}" style="width:${pct}%"></div></div>
+      <div class="bval-m">${x.v}</div>
+    </div>`;
+  }).join('');
+
+  const gyroRows=gyroSens.length?`
+    <div class="m-grp">
+      <div class="m-grp-t">Gyro</div>
+      ${gyroSens.map(x=>`<div class="m-row"><span class="m-lbl">${x.l}</span><span class="m-val">${x.v}</span></div>`).join('')}
+    </div>`:'';
+
+  // Benchmark vs pro range (camADS)
+  const adsVal=p.camADS;
+  const adsOrig=adsVal;
+  const fullR=Math.max(proMax,adsVal,300);
+  const rMinPct=Math.round(proMin/fullR*100);
+  const rMaxPct=Math.round(proMax/fullR*100);
+  const origPct=Math.round(adsOrig/fullR*100);
+  const position=adsVal<proMin?'below pro range':adsVal>proMax?'above pro range':'within pro range';
+
+  document.getElementById('modal-body').innerHTML=`
+    <div class="m-grp">
+      <div class="m-grp-t">Sensitivity</div>
+      ${sensRows}
+    </div>
+    ${gyroRows}
+    <div class="m-grp">
+      <div class="m-grp-t">Cam ADS vs Pro Range</div>
+      <div style="font-size:11px;color:var(--text2);font-family:var(--font-mono);margin-bottom:8px">Your value: <span style="color:var(--lime)">${adsVal}</span> · Pro range: ${proMin}–${proMax} · Avg: ${proAvg} · <span style="color:${position.includes('within')?'var(--cyan)':'var(--amber)'}">${position}</span></div>
+      <div class="bench-track">
+        <div class="bench-range" style="left:${rMinPct}%;width:${rMaxPct-rMinPct}%"></div>
+        <div class="bench-dot bench-orig" style="left:${origPct}%" title="Your value: ${adsOrig}"></div>
+      </div>
+      <div class="bench-legend">
+        <div class="bench-li orig">Your ADS value</div>
+        <div class="bench-li range">Pro range</div>
+      </div>
+    </div>
+    <div class="m-grp">
+      <div class="m-grp-t">Device & Setup</div>
+      ${[
+        ['Device',p.deviceModel||p.device],['Refresh Rate',p.refreshRate?p.refreshRate+'Hz':null],
+        ['Fingers',p.fingers],['Finger Sleeves',p.fingerSleeves],
+        ['Screen Protector',p.screenProtector],['Graphics',p.graphics],
+      ].filter(x=>x[1]!=null).map(([k,v])=>`<div class="m-row"><span class="m-lbl">${k}</span><span class="m-val">${v}</span></div>`).join('')}
+    </div>
+    <div class="m-grp">
+      <div class="m-grp-t">Settings</div>
+      ${[
+        ['Rotation Mode',p.rotation],['Acceleration',p.accel],
+        ['Sprint Sens',p.sprint],['FOV Range',p.fovRange],['FOV (FPP)',p.fovFPP],
+        ['Sync ADS',p.syncADS],['FOV Curve',p.fovCurve],
+        ['Main Gun',p.mainGun],['Playstyle',p.playstyle],
+      ].filter(x=>x[1]!=null).map(([k,v])=>`<div class="m-row"><span class="m-lbl">${k}</span><span class="m-val em">${v}</span></div>`).join('')}
+    </div>
+  `;
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(e){
+  if(e&&e.target!==document.getElementById('modal-overlay'))return;
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+/* ═══════════════════════════════════
+   COMPARE
+═══════════════════════════════════ */
+function fillCompareSelects(){
+  ['cmp-a','cmp-b'].forEach((id,i)=>{
+    const sel=document.getElementById(id);
+    const cur=sel.value;
+    sel.innerHTML='<option value="">— Select —</option>';
+    PLAYERS.forEach(p=>{
+      const o=document.createElement('option');
+      o.value=p.name;o.textContent=p.name;
+      sel.appendChild(o);
+    });
+    if(cur)sel.value=cur;
+    else if(!cur&&i===0)sel.value=PLAYERS[0].name;
+    else if(!cur&&i===1)sel.value=PLAYERS[1].name;
+  });
+  renderCompare();
+}
+
+function renderCompare(){
+  const na=document.getElementById('cmp-a').value;
+  const nb=document.getElementById('cmp-b').value;
+  if(!na||!nb){document.getElementById('cmp-out').innerHTML='<div class="empty">Select two players to compare</div>';return;}
+  const a=PLAYERS.find(x=>x.name===na);
+  const b=PLAYERS.find(x=>x.name===nb);
+
+  const keys=[
+    ['Cam Steer','camSteer'],['Cam Red Dot','camRD'],['Cam ADS','camADS'],
+    ['Cam Sniper','camSniper'],['Cam Vert','camVert'],
+    ['Fire Steer','fireSteer'],['Fire Red Dot','fireRD'],['Fire ADS','fireADS'],
+    ['Fire Sniper','fireSniper'],['Fire Vert','fireVert'],
+    ['Acceleration','accel'],['Sprint','sprint'],
+  ];
+
+  const legend=`<div style="display:flex;gap:20px;margin-bottom:14px;font-size:11px;font-family:var(--font-mono)">
+    <div style="display:flex;align-items:center;gap:6px"><div style="width:12px;height:4px;background:var(--lime);border-radius:2px"></div>${a.name}</div>
+    <div style="display:flex;align-items:center;gap:6px"><div style="width:12px;height:4px;background:var(--hot);border-radius:2px"></div>${b.name}</div>
+  </div>`;
+
+  const rows=keys.map(([label,key])=>{
+    const va=a[key],vb=b[key];
+    if(va==null&&vb==null)return'';
+    const max=Math.max(va||0,vb||0,300);
+    const pa=Math.round((va||0)/max*100);
+    const pb=Math.round((vb||0)/max*100);
+    const diff=va!=null&&vb!=null?va-vb:null;
+    let diffHtml='';
+    if(diff!=null){
+      const cls=diff>5?'diff-hi':diff<-5?'diff-lo':'diff-eq';
+      diffHtml=`<div class="diff-badge ${cls}">${diff>0?'+':''}${diff}</div>`;
+    }
+    return`<div class="cmp-row">
+      <div class="cmp-lbl">${label}</div>
+      <div class="cmp-track" style="position:relative">
+        <div class="cmp-seg cmp-v1" style="width:${pa}%"></div>
+        <div class="cmp-seg cmp-v2" style="width:${pb}%;bottom:0;height:50%;border-radius:0 3px 3px 0"></div>
+      </div>
+      <div class="cmp-val" style="color:var(--lime)">${va??'—'}</div>
+      <div class="cmp-val" style="color:var(--hot)">${vb??'—'}</div>
+    </div>`;
+  }).filter(Boolean).join('');
+
+  const info=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;font-family:var(--font-mono);padding:12px 0">
+    <div><div style="color:var(--muted);font-size:9px;letter-spacing:1px;margin-bottom:4px">ROTATION</div>
+      <div style="color:var(--lime)">${a.rotation}</div><div style="color:var(--hot)">${b.rotation}</div></div>
+    <div><div style="color:var(--muted);font-size:9px;letter-spacing:1px;margin-bottom:4px">DEVICE</div>
+      <div style="color:var(--lime)">${a.device}</div><div style="color:var(--hot)">${b.device}</div></div>
+  </div>`;
+
+  document.getElementById('cmp-info').innerHTML=info;
+  document.getElementById('cmp-info').style.display='block';
+  document.getElementById('cmp-out').innerHTML=legend+rows;
+}
+
+/* ═══════════════════════════════════
+   STATS / CHARTS
+═══════════════════════════════════ */
+function buildStatsCards(){
+  const all=PLAYERS;
+  const cards=[
+    {n:all.length,l:'Total Players',s:'In database'},
+    {n:avg(all.map(p=>p.camADS)),l:'Avg Cam ADS',s:`Range: ${Math.min(...all.map(p=>p.camADS).filter(x=>x))}–${Math.max(...all.map(p=>p.camADS).filter(x=>x))}`},
+    {n:avg(all.map(p=>p.fireADS)),l:'Avg Fire ADS',s:`Range: ${Math.min(...all.map(p=>p.fireADS).filter(x=>x))}–${Math.max(...all.map(p=>p.fireADS).filter(x=>x))}`},
+    {n:avg(all.map(p=>p.camSteer)),l:'Avg Cam Steer',s:'Camera steering'},
+    {n:pct(all,p=>p.device==='IPAD')+'%',l:'iPad Players',s:`${all.filter(p=>p.device==='IPAD').length} of ${all.length}`},
+    {n:all.filter(p=>p.refreshRate>=120).length,l:'120Hz Users',s:`${pct(all,p=>p.refreshRate>=120)}% of players`},
+    {n:all.filter(p=>p.gyroADS!=null).length,l:'Gyro Users',s:`${pct(all,p=>p.gyroADS!=null)}% with gyro`},
+    {n:avg(all.map(p=>p.accel)),l:'Avg Acceleration',s:'Accel value'},
+  ];
+  document.getElementById('stats-grid').innerHTML=cards.map(c=>`
+    <div class="stat-card">
+      <div class="stat-n">${c.n??'—'}</div>
+      <div class="stat-l">${c.l}</div>
+      <div class="stat-sub">${c.s}</div>
+    </div>`).join('');
+}
+
+function buildCharts(){
+  const all=PLAYERS;
+  const isDark=document.querySelector('body').getAttribute('data-theme')==='dark';
+  const textColor=isDark?'rgba(200,200,220,.6)':'rgba(40,40,60,.6)';
+  const gridColor=isDark?'rgba(255,255,255,.06)':'rgba(0,0,0,.06)';
+  Chart.defaults.color=textColor;
+
+  // Destroy existing charts
+  ['chart-ads','chart-rot','chart-device','chart-style','chart-scatter'].forEach(id=>{
+    const existing=Chart.getChart(id);
+    if(existing)existing.destroy();
+  });
+
+  // ADS Distribution
+  const adsVals=all.map(p=>p.camADS).filter(x=>x!=null);
+  const bins=[0,50,100,150,200,250,300];
+  const adsHist=bins.slice(0,-1).map((b,i)=>adsVals.filter(v=>v>=b&&v<bins[i+1]).length);
+  new Chart(document.getElementById('chart-ads'),{
+    type:'bar',
+    data:{labels:bins.slice(0,-1).map((b,i)=>`${b}–${bins[i+1]}`),datasets:[{label:'Players',data:adsHist,backgroundColor:'#b8ff57',borderRadius:4,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:gridColor}},y:{grid:{color:gridColor},ticks:{stepSize:1}}}}
+  });
+
+  // Rotation pie
+  const rotCounts={};
+  all.forEach(p=>{const k=p.rotation;rotCounts[k]=(rotCounts[k]||0)+1;});
+  new Chart(document.getElementById('chart-rot'),{
+    type:'doughnut',
+    data:{labels:Object.keys(rotCounts),datasets:[{data:Object.values(rotCounts),backgroundColor:['#b8ff57','#00e5c8','#ff3d5a','#ffb800'],borderWidth:0,hoverOffset:8}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{padding:16,font:{size:11}}}},cutout:'65%'}
+  });
+
+  // Device pie
+  const devCounts={};
+  all.forEach(p=>{const k=p.device.replace('PHONE - ','');devCounts[k]=(devCounts[k]||0)+1;});
+  new Chart(document.getElementById('chart-device'),{
+    type:'doughnut',
+    data:{labels:Object.keys(devCounts),datasets:[{data:Object.values(devCounts),backgroundColor:['#b8ff57','#00e5c8','#ff3d5a'],borderWidth:0,hoverOffset:8}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{padding:16,font:{size:11}}}},cutout:'65%'}
+  });
+
+  // Style bar
+  const styleCounts={'aggressive':0,'passive-aggressive':0};
+  all.forEach(p=>{if(styleCounts[p.playstyle]!==undefined)styleCounts[p.playstyle]++;});
+  new Chart(document.getElementById('chart-style'),{
+    type:'bar',
+    data:{labels:['Aggressive','Passive-Aggressive'],datasets:[{data:[styleCounts['aggressive'],styleCounts['passive-aggressive']],backgroundColor:['#ff3d5a','#b8ff57'],borderRadius:6,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:gridColor},ticks:{stepSize:1}}}}
+  });
+
+  // Scatter
+  const scatterData=all.map(p=>({x:p.camADS||0,y:p.fireADS||0,label:p.name}));
+  new Chart(document.getElementById('chart-scatter'),{
+    type:'scatter',
+    data:{datasets:[{label:'Players',data:scatterData,backgroundColor:'rgba(184,255,87,.7)',pointRadius:7,pointHoverRadius:10}]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:(c)=>`${scatterData[c.dataIndex].label}: Cam ${c.parsed.x} · Fire ${c.parsed.y}`}}},
+      scales:{
+        x:{title:{display:true,text:'Cam ADS'},min:0,max:320,grid:{color:gridColor}},
+        y:{title:{display:true,text:'Fire ADS'},min:0,max:320,grid:{color:gridColor}}
+      }
+    }
+  });
+}
+
+/* ═══════════════════════════════════
+   GENERATOR
+═══════════════════════════════════ */
+function generateSettings(){
+  const st=genState;
+  const pool=PLAYERS.filter(p=>{
+    const devMatch=p.device.includes(st.device==='PHONE - ANDROID'?'ANDROID':st.device==='PHONE - IPHONE'?'IPHONE':'IPAD');
+    const styleMatch=p.playstyle===st.style||(st.style==='passive-aggressive'&&p.playstyle==='passive-aggressive')||(st.style==='aggressive'&&p.playstyle==='aggressive');
+    return devMatch||styleMatch;
+  });
+  const base=pool.length?pool:PLAYERS;
+
+  const camADS=avg(base.map(p=>p.camADS));
+  const camRD=avg(base.map(p=>p.camRD));
+  const camSteer=avg(base.map(p=>p.camSteer));
+  const camSniper=avg(base.map(p=>p.camSniper));
+  const fireADS=avg(base.map(p=>p.fireADS));
+  const fireRD=avg(base.map(p=>p.fireRD));
+  const fireSteer=avg(base.map(p=>p.fireSteer));
+  const accel=avg(base.map(p=>p.accel));
+  const sprint=avg(base.map(p=>p.sprint));
+  const fovRange=avg(base.map(p=>p.fovRange));
+
+  // Skill-based scaling
+  const skillMult=st.skill==='beginner'?.75:st.skill==='intermediate'?.9:1;
+  const mult=x=>x!=null?Math.max(20,Math.min(300,Math.round(x*skillMult))):null;
+
+  // Gun-based adjust
+  const sniperBoost=st.gun==='sniper'?1.1:st.gun==='smg'?.9:1;
+  const adsBoost=x=>x!=null?Math.max(20,Math.min(300,Math.round(x*sniperBoost))):null;
+
+  const fixedCnt=PLAYERS.filter(p=>p.rotation.toLowerCase().includes('fixed')).length;
+  const recRotation=fixedCnt>PLAYERS.length/2?'Fixed Speed':'Speed Accel';
+  const recSyncADS=base.filter(p=>p.syncADS==='ON').length>=base.length/2?'ON':'OFF';
+
+  const sets={
+    'Cam ADS':adsBoost(mult(camADS)),
+    'Cam Red Dot':mult(camRD),
+    'Cam Steer':mult(camSteer),
+    'Cam Sniper':mult(camSniper),
+    'Fire ADS':adsBoost(mult(fireADS)),
+    'Fire Red Dot':mult(fireRD),
+    'Fire Steer':mult(fireSteer),
+    'Acceleration':accel,
+    'Sprint Sens':sprint,
+    'FOV Range':fovRange,
+  };
+
+  const html=`
+    <div style="margin-bottom:14px">
+      <div class="stitle">Generated for ${st.style} · ${st.device} · ${st.gun} · ${st.skill}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+        <span class="badge b-fps">${recRotation}</span>
+        <span class="badge b-style-pa">Sync ADS: ${recSyncADS}</span>
+        <span class="badge b-device">${st.fingers} Finger</span>
+        <span class="badge b-fps">Graphics: Low (recommended)</span>
+      </div>
+    </div>
+    <div class="gset-grid">
+      ${Object.entries(sets).map(([k,v])=>`
+        <div class="gset">
+          <div class="gset-l">${k}</div>
+          <div class="gset-v">${v??'—'}</div>
+        </div>`).join('')}
+    </div>
+    <div class="note">
+      <strong>Based on ${base.length} players</strong> matching your profile. These are averaged pro values adjusted for your skill level (${skillMult*100}%) and gun preference. Start with these, play 3–5 matches, then adjust ±5 at a time.
+    </div>
+    <div class="note warn-note" style="margin-top:8px">
+      ⚠ These are starting points, not guaranteed settings. Every device, grip, and playstyle is different — trust your hands over any number.
+    </div>
+    <button class="gen-cta" style="margin-top:16px" onclick="copySettings()">↓ Copy Settings</button>
+  `;
+  document.getElementById('gen-out').innerHTML=html;
+  window._lastGen=sets;
+}
+
+function copySettings(){
+  if(!window._lastGen)return;
+  const text=Object.entries(window._lastGen).map(([k,v])=>`${k}: ${v??'—'}`).join('\n');
+  navigator.clipboard.writeText(text).then(()=>toast('Settings copied!','ok'));
+}
+
+/* ═══════════════════════════════════
+   CONVERTER
+═══════════════════════════════════ */
+function fillConvSelect(){
+  const s=document.getElementById('cv-player');
+  const cur=s.value;
+  s.innerHTML='<option value="">— Select player —</option>';
+  PLAYERS.forEach(p=>{
+    const o=document.createElement('option');
+    o.value=p.name;
+    o.textContent=`${p.name} (${p.device.replace('PHONE - ','')})`;
+    s.appendChild(o);
+  });
+  if(cur)s.value=cur;
+}
+
+function updateConvPlayer(){
+  const name=document.getElementById('cv-player').value;
+  const p=PLAYERS.find(x=>x.name===name);
+  const info=document.getElementById('cv-player-info');
+  if(!p){info.style.display='none';return;}
+  document.getElementById('cv-ref-info').textContent=`${p.deviceModel||p.device} · ${p.rotation}`;
+  info.style.display='block';
+}
+
+function runConverter(){
+  const name=document.getElementById('cv-player').value;
+  const screenVal=document.getElementById('cv-screen').value;
+  if(!name){toast('Select a reference player','err');return;}
+  if(!screenVal){toast('Select your screen size','err');return;}
+  const p=PLAYERS.find(x=>x.name===name);
+  const yourScreen=parseFloat(screenVal);
+
+  // Estimate ref screen from device
+  let refScreen=p.device==='IPAD'?11:6.5;
+  if(p.deviceModel){
+    if(p.deviceModel.toLowerCase().includes('iphone 11'))refScreen=6.1;
+    else if(p.deviceModel.toLowerCase().includes('ipad pro')&&p.screenSize==='bigger one')refScreen=12.9;
+    else if(p.deviceModel.toLowerCase().includes('ipad pro'))refScreen=11;
+    else if(p.deviceModel.toLowerCase().includes('ipad air'))refScreen=10.9;
+    else if(p.deviceModel.toLowerCase().includes('ipad mini'))refScreen=7.9;
+  }
+
+  const diff=yourScreen-refScreen;
+  const adsAdj=Math.round(diff*-3.8);
+  const steerAdj=Math.round(diff*-2);
+  const adj=(v,a)=>v!=null?Math.max(20,Math.min(300,v+a)):null;
+
+  const converted=[
+    ['Cam Steer',p.camSteer,adj(p.camSteer,steerAdj)],
+    ['Cam Red Dot',p.camRD,adj(p.camRD,adsAdj)],
+    ['Cam ADS',p.camADS,adj(p.camADS,adsAdj)],
+    ['Cam Sniper',p.camSniper,adj(p.camSniper,Math.round(adsAdj*.7))],
+    ['Cam Vert',p.camVert,p.camVert],
+    ['Fire Steer',p.fireSteer,adj(p.fireSteer,steerAdj)],
+    ['Fire Red Dot',p.fireRD,adj(p.fireRD,adsAdj)],
+    ['Fire ADS',p.fireADS,adj(p.fireADS,adsAdj)],
+    ['Fire Sniper',p.fireSniper,adj(p.fireSniper,Math.round(adsAdj*.7))],
+    ['Fire Vert',p.fireVert,p.fireVert],
+    ['Acceleration',p.accel,p.accel],
+    ['Sprint',p.sprint,p.sprint],
+  ].filter(x=>x[1]!=null);
+
+  const direction=diff>0?'larger':'smaller';
+  const pctDiff=Math.abs(Math.round(diff/refScreen*100));
+
+  const rows=converted.map(([l,orig,cv])=>{
+    const changed=cv!=null&&orig!=null&&cv!==orig;
+    const delta=changed?cv-orig:0;
+    const dCls=delta>0?'delta-pos':'delta-neg';
+    return`<div class="conv-out-row">
+      <span class="conv-lbl">${l}</span>
+      <span style="display:flex;align-items:center;gap:6px">
+        <span class="conv-val">${cv??'—'}</span>
+        ${changed?`<span class="conv-delta ${dCls}">${delta>0?'+':''}${delta}</span>`:''}
+      </span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('cv-out').innerHTML=`
+    <div style="background:var(--card2);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:14px">
+      <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-bottom:4px;letter-spacing:1px">CONVERSION SUMMARY</div>
+      <div style="font-size:13px;color:var(--text);font-family:var(--font-mono)">${p.name} (${refScreen}") → Your device (${yourScreen}")</div>
+      <div style="font-size:11px;color:var(--text2);margin-top:4px;font-family:var(--font-mono)">Your screen is ${pctDiff}% ${direction} — sensitivities ${diff>0?'decreased':'increased'} proportionally</div>
+    </div>
+    ${rows}
+    <div class="note" style="margin-top:14px">Vertical and Acceleration values unchanged — screen size doesn't affect them. Rotation: <strong>${p.rotation}</strong> · Sync ADS: <strong>${p.syncADS}</strong></div>
+    <div class="note warn-note" style="margin-top:8px">⚠ Try these in Training Mode first. Screen size is one factor — grip and platform also matter. Adjust ±5 as needed.</div>
+  `;
+}
+
+/* ═══════════════════════════════════
+   AI ADVISOR
+═══════════════════════════════════ */
+async function askAI(){
+  const prompt=document.getElementById('ai-prompt').value.trim();
+  if(!prompt){toast('Enter a question first','err');return;}
+
+  const btn=document.getElementById('ai-btn');
+  btn.disabled=true;
+  btn.textContent='◆ Thinking...';
+
+  document.getElementById('ai-out').innerHTML=`<div class="typing"><span></span><span></span><span></span></div>`;
+
+  // Build context from player data
+  const all=PLAYERS;
+  const context=`You are an expert CODM (Call of Duty Mobile) sensitivity advisor with access to a database of ${all.length} professional players.
+
+PRO PLAYER DATABASE SUMMARY:
+- Average Cam ADS: ${avg(all.map(p=>p.camADS))}
+- Average Fire ADS: ${avg(all.map(p=>p.fireADS))}
+- Average Cam Steer: ${avg(all.map(p=>p.camSteer))}
+- Average Acceleration: ${avg(all.map(p=>p.accel))}
+- Cam ADS Range: ${Math.min(...all.map(p=>p.camADS).filter(x=>x))}–${Math.max(...all.map(p=>p.camADS).filter(x=>x))}
+- iPad players: ${pct(all,p=>p.device==='IPAD')}%
+- Using Fixed Speed: ${all.filter(p=>p.rotation.toLowerCase().includes('fixed')).length} players
+- Using Speed Accel: ${all.filter(p=>p.rotation.toLowerCase().includes('speed accel')).length} players
+- 120Hz users: ${all.filter(p=>p.refreshRate>=120).length}/${all.length}
+- Gyro users: ${all.filter(p=>p.gyroADS!=null).length}
+
+NOTABLE PLAYERS (sample):
+${all.slice(0,8).map(p=>`- ${p.name}: ${p.device}, ${p.rotation}, Cam ADS ${p.camADS}, Fire ADS ${p.fireADS}, ${p.playstyle}`).join('\n')}
+
+Answer the user's question with specific, actionable advice. Reference pro player data where relevant. Be concise but thorough. Use bullet points for lists. Highlight important numbers.`;
+
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:context,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data=await resp.json();
+    const text=data.content?.[0]?.text||'Sorry, I could not get a response.';
+
+    // Format response
+    const formatted=text
+      .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+      .replace(/^•\s/gm,'◦ ')
+      .replace(/^-\s/gm,'◦ ')
+      .replace(/\n/g,'<br>');
+
+    document.getElementById('ai-out').innerHTML=`<div class="ai-resp">${formatted}</div>`;
+  }catch(e){
+    document.getElementById('ai-out').innerHTML=`<div style="color:var(--hot);font-family:var(--font-mono);font-size:12px">Error: ${e.message}</div>`;
+  }
+
+  btn.disabled=false;
+  btn.textContent='◆ Ask AI Advisor';
+}
+
+function quickAsk(q){
+  document.getElementById('ai-prompt').value=q;
+  askAI();
+}
+
+/* ═══════════════════════════════════
+   KEYBOARD
+═══════════════════════════════════ */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeModal();
+});
+
+/* ═══════════════════════════════════
+   INIT
+═══════════════════════════════════ */
+buildHeader();
+buildTicker();
+buildStatsCards();
+renderRoster();
+</script>
+</body>
+</html>
